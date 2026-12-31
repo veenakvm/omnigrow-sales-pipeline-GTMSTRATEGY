@@ -1,20 +1,23 @@
 # Omnigrow Growth Radar
 
-Two separate prototype pages for Omnigrow.
+A prototype for finding MSME customers and showing them how Omnigrow could work for them.
 
-| Folder | For | What it does |
+| Page | For | What it does |
 |---|---|---|
-| `radar/` | Internal use only | Customer Radar (scoring criteria used as search signals), Pipeline with scores and follow-ups, Weekly report, and a form to score a business |
-| `customer-demo/` | Customer meetings | Shows how Omnigrow could work for a customer's own business, in five steps |
+| `index.html` | Omnigrow team | Customer Radar, Pipeline, Scoring and Weekly report |
+| `customer-demo/index.html` | Customer meetings | A five-step demo built around the customer's own business |
 
-## How to run
+## Put it online with GitHub Pages
 
-Download the repository and open `radar/index.html` or `customer-demo/index.html` in a browser. There is nothing to install.
+1. Open **Settings**, then **Pages**.
+2. Under **Source**, choose **Deploy from a branch**.
+3. Choose branch **main** and folder **/ (root)**, then **Save**.
+
+The address will be https://veenakvm.github.io/omnigrow-sales-pipeline-GTMSTRATEGY/
 
 ## Good to know
 
-- Each page is one HTML file. Fonts load from Google Fonts.
-- The sample businesses and buyers are invented. No live data sources are connected.
-- Entries are saved only in the browser used. They are not stored in this repository or shared between devices.
-- The score weights (Gap 40, Moment 35, Money 25) are a starting guess.
-- If hosting these pages, host only `customer-demo/` for customers. The radar has no login.
+- There is no login. Anyone with the web address can open the pages.
+- Businesses, contacts and notes that you add stay in your own browser. They are never sent to GitHub or shown to other visitors.
+- Use **Back up or move my data** in the side menu to keep a copy.
+- The sample businesses are invented, and no live data sources are connected.
