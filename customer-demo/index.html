@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Omnigrow growth preview</title>
+<meta name="claude:search" content="A guided customer demo from Omnigrow. A person enters a business name, sector and main worry, and the page shows that business where enquiries slip away, a 90-day customer plan, possible buyers, and a simulated enquiry moving from first message to paid invoice. Navy, teal and gold, similar to a personalised sales demo or product walkthrough.">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1526);--ink:light-dark(#0e1f38,#eaf1f8);--mute:light-dark(#51617a,#a9b8cc);--line:light-dark(#d5dde7,#26374f);--soft:light-dark(#e6f5f3,#10303a);--navy:#0e2240;--teal:light-dark(#08776d,#4fd0c2);--gold:#e9b949}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.1;margin:0;overflow-wrap:anywhere}h2{font-size:clamp(29px,4.4vw,44px);max-width:22ch}h3{font-size:20px}p{margin:0;max-width:66ch;overflow-wrap:anywhere}
+.w{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}.m{color:var(--mute);font-size:15px}
+button,input,select,.btn{font:inherit;color:inherit;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:9px 14px}
+button,.btn{cursor:pointer;font-weight:600;text-decoration:none;display:inline-block}.go{background:var(--gold);color:#0e2240;border-color:var(--gold)}
+:focus-visible{outline:3px solid #4fd0c2;outline-offset:2px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--navy);color:#fff}header .w{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding-block:14px}header h1{font-size:22px;margin-right:auto}
+#steps{display:flex;flex-wrap:wrap;gap:4px}#steps button{background:none;border-color:transparent;color:#fff;padding:8px 11px;font-size:15px}#steps button[aria-current=step]{background:var(--gold);color:#0e2240}
+section{padding-block:clamp(26px,4vw,48px)}section>.m,section>p{margin-top:10px}
+.setup{background:var(--navy);color:#fff}.setup .m{color:#c3d0e2}.setup form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:26px}
+.setup label{display:grid;gap:5px;font-weight:600;font-size:15px}.setup input,.setup select{background:#fff;color:#0e1f38;color-scheme:light;width:100%}.setup .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px}.setup .row button:last-child{background:none;border-color:#6b7f9c}
+@media(max-width:640px){.setup form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header><div class="w"><h1 id="brand">Omnigrow growth preview</h1><nav id="steps" aria-label="Demo steps" hidden></nav><button id="edit" style="background:none;color:#fff;border-color:#6b7f9c" hidden>Change details</button></div></header>
+<main>
+<div class="setup" id="setup"><section class="w"><h2>See how it could work for your business</h2><p class="m">Fill this in together. The two numbers are optional.</p>
+<form id="form">
+<label>Business name<input id="name" required maxlength="60"></label><label>Type of business<select id="sector"></select></label>
+<label>What you sell<input id="item" maxlength="60"></label><label>City or area<input id="city" maxlength="50"></label>
+<label>Who you want more of<input id="buyer" maxlength="70"></label><label>Biggest worry today<select id="worry"></select></label>
+<label>Enquiries in a month<input id="enq" type="number" inputmode="numeric" min="0" max="100000"></label><label>Average sale in rupees<input id="avg" type="number" inputmode="numeric" min="0" max="100000000"></label>
+<div class="row"><button class="go">Show my preview</button><button type="button" id="clear">Clear for a new customer</button></div></form></section></div>
+
+<style>
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:26px}.path div{background:var(--soft);padding:18px 16px;border-radius:8px}.path .hit{background:var(--gold);color:#0e2240}.path .hit p{color:#0e2240}.path p{font-size:15px;margin-top:6px;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px;background:var(--navy);color:#fff;border-radius:12px;padding:26px;align-items:center}.calc label{display:grid;margin-top:12px;font-size:15px}.calc input{padding:0;accent-color:#4fd0c2;width:100%}.calc b{display:block;font:800 clamp(38px,6vw,64px)/1 "Red Hat Display",sans-serif;color:var(--gold);overflow-wrap:anywhere}
+@media(max-width:700px){.path{grid-template-columns:repeat(2,minmax(0,1fr))}.calc{grid-template-columns:minmax(0,1fr);padding:20px 16px}}
+</style>
+<section class="w" data-s="0" hidden><h2 id="t0"></h2><p class="m" id="p0"></p><div class="path" id="path"></div>
+<div class="calc" id="calc"><div><h3>What missed enquiries could mean</h3><label><span>Enquiries missed out of 10: <output id="oMiss"></output></span><input type="range" id="miss" min="0" max="10"></label><label><span>Enquiries you normally win out of 10: <output id="oWin"></output></span><input type="range" id="win" min="0" max="10"></label></div><div><b id="loss"></b><p id="lossWhy"></p></div></div></section>
+
+<style>
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:26px}.plan p{margin-top:6px}.plan h3{color:var(--teal)}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px;background:var(--navy);color:#fff;border-radius:12px;overflow:hidden}.days div{padding:22px}.days div:nth-child(2){background:#0b5d63}.days div:nth-child(3){background:var(--gold);color:#0e2240}.days ul{margin:10px 0 0;padding-left:18px;font-size:16px}
+@media(max-width:700px){.plan,.days{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="w" data-s="1" hidden><h2 id="t1"></h2><p class="m">A first draft. The real plan is written after we understand your business properly.</p><div class="plan" id="plan"></div><div class="days" id="days"></div></section>
+
+<style>
+.buy{list-style:none;padding:0;margin:24px 0 0;border-top:1px solid var(--line)}.buy li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,5fr);gap:6px 24px;padding:18px 0;border-bottom:1px solid var(--line)}.buy small{display:block;color:var(--mute);font-size:14px}
+@media(max-width:700px){.buy li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="w" data-s="2" hidden><h2 id="t2"></h2><p class="m">Example buyers, to show the idea. For you, we would look for real ones.</p><ul class="buy" id="buy"></ul></section>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:22px;align-items:start}.chat{background:var(--soft);border-radius:18px;padding:18px;min-height:340px;display:grid;gap:12px;align-content:start}
+.chat p{background:var(--bg);padding:11px 14px;border-radius:4px 14px 14px;max-width:90%;font-size:16px}.chat p.us{background:#08776d;color:#fff;border-radius:14px 4px 14px 14px;justify-self:end}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.board>div{border-top:4px solid var(--line);padding-top:8px;font-size:15px;min-height:150px}.board .on{border-color:var(--gold)}.card{background:var(--navy);color:#fff;border-radius:8px;padding:12px;margin-top:8px;font-size:14px}
+.bill{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}.bill b{font-size:22px}.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:760px){.sim{grid-template-columns:minmax(0,1fr)}.chat{min-height:0}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.board>div{min-height:60px}}
+</style>
+<section class="w" data-s="3" hidden><h2>Watch one enquiry become a paid order</h2><p class="m">A simulation. No message is sent.</p><div class="ctl"><button class="go" id="next"></button><button id="again">Start again</button></div><div class="sim"><div class="chat" id="chat" aria-live="polite"></div><div><div class="board" id="board"></div><div id="bill"></div></div></div></section>
+
+<style>
+.small{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:28px 0 0;padding:0;list-style:none}.small li{border-top:4px solid var(--gold);padding-top:12px}.small p{font-size:16px;margin-top:6px}
+.ask{background:var(--navy);color:#fff;border-radius:12px;padding:26px;margin-top:32px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}.ask div{flex:1 1 300px}.ask p{margin-top:6px}
+.foot{display:flex;justify-content:space-between;gap:12px;padding-bottom:40px}@media(max-width:760px){.small{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.small{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="w" data-s="4" hidden><h2>Start small, and judge us on that</h2><ul class="small">
+<li><h3>We listen</h3><p>One call to understand your customers, your team and what you have tried.</p></li><li><h3>You get a plan</h3><p>A written plan for your business. You decide whether it makes sense.</p></li><li><h3>One first step</h3><p id="first"></p></li><li><h3>We review together</h3><p>We compare results with what we agreed. You choose whether to add more.</p></li></ul>
+<div class="ask"><div><h3>Bring us one real problem</h3><p>We will show how we would handle it, using your own business as the example.</p></div><a class="btn go" href="https://portal.omnigrowcom.in/v3/discovery-call-21/spotlight" target="_blank" rel="noopener">Book a discovery call</a></div></section>
+<div class="w foot" id="foot" hidden><button id="back">Back</button><button class="go" id="fwd">Next</button></div>
+</main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rs=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+// sector: item, buyer, places to find them, [buyer example, what changed, why now] x3, enquiry
+const X={
+'Manufacturing':['machined parts','purchase managers at larger factories',['Trade fairs and buyer lists','Industry associations','Referrals from current buyers'],[['A pump maker nearby','Announced a new production line','Needs more suppliers before it starts'],['An auto parts company','Hiring a purchase manager','New managers often review suppliers'],['An equipment exporter','Won a large order','May need extra capacity quickly']],'Can you make 500 pieces to our drawing? What is the delivery time?'],
+'Wholesale and trading':['trade supplies','shop owners who reorder every month',['Local market associations','Visits by area','Referrals from regular buyers'],[['A new neighbourhood store','Opening next month','Needs first stock'],['A growing shop chain','Added a third outlet','Buying volume is going up'],['A retailer across town','Asking online for suppliers','Already looking to buy']],'What is your best rate for bulk, and do you deliver?'],
+'Retail':['home and lifestyle products','nearby families who come back',['Google listing and reviews','WhatsApp updates to customers who agree','Tie-ups with nearby businesses'],[['A new apartment community','Families moving in now','Setting up homes'],['A local company','Planning festival gifts','Needs bulk orders'],['Past customers','No visit in six months','A good reason may bring them back']],'Do you have this in stock, and can I collect it today?'],
+'Food and catering':['catering and food orders','companies and families planning events',['Event venues and planners','Offices nearby','Google listing with menus and photos'],[['An office nearby','Moved in with a large team','Needs regular lunches'],['An event planner','Taking bookings for the season','Needs reliable caterers'],['A wedding hall','Changing its partner list','Open to new names']],'Can you cater for 150 people next Saturday? Please share a menu.'],
+'Education':['courses and classes','parents looking for steady results',['Schools and apartment communities','Parent referrals','Free trial classes'],[['A new school nearby','Taking first admissions','Parents are new to the area'],['An apartment community','Asking for weekend classes','Many students in one place'],['Past enquiries','Asked but never joined','A new batch is a reason to call']],'What are the timings and fees? Is there a trial class?'],
+'Logistics':['transport and storage','businesses that ship every week',['Industrial areas','Trader associations','Referrals from current customers'],[['An online seller','Opened a second warehouse','Needs regular movement'],['A manufacturer','Started selling in a new state','Needs a new route'],['A distributor','Complaints about late delivery','May want another partner']],'What would you charge for two loads a week to Chennai?'],
+'Home and construction':['home and building projects','home owners ready to start',['New apartment handovers','Architects and builders','Photos of finished work on Google'],[['A new apartment block','Handing over keys','Owners need work done now'],['An architect','Started three new projects','Needs dependable partners'],['A shop owner','Moving to a bigger space','Has a fixed opening date']],'We get our flat keys next month. Can you visit and give a quote?'],
+'Professional services':['professional services','growing companies that need regular help',['Business networking groups','Referrals from clients','Short talks and useful articles'],[['A new company','Registered this quarter','Needs help setting up'],['A growing firm','Hiring its first finance person','Work is getting complex'],['A family business','Next generation joining','Open to new ways of working']],'We need help every month. What is included and what does it cost?'],
+'Health and wellness':['care and wellness services','local families who need regular care',['Google listing and accurate timings','Doctors and centres nearby','Community sessions'],[['An apartment community','Planning a wellness day','Wants a local partner'],['An office nearby','Starting an employee programme','Needs a provider'],['People who enquired earlier','Never fixed a time','A gentle reminder may help']],'Do you have a slot this week? What are the charges?'],
+'Other':['products and services','customers who buy again',['Referrals from happy customers','Google listing','Local business groups'],[['A business nearby','Opened a new branch','Needs new suppliers'],['A growing company','Hiring this month','Spending on growth'],['Past enquiries','Asked but did not buy','A good time to check again']],'Can you share details and your best price?']};
+const W={
+leads:['Not enough new customers',0,'We begin with your customer plan and one steady way to reach the right people.'],
+miss:['Calls and messages get missed',1,'We begin with instant replies, so no enquiry is left waiting.'],
+follow:['We forget to follow up',2,'We begin by putting every enquiry in one place, with a follow-up date.'],
+pay:['Payments come in late',3,'We begin with invoices and payment reminders from one system.']};
+const PATH=[['They find you','People can see what you do and why to choose you','Too few of the right people hear about you'],['They contact you','Every call and message gets a quick reply','Calls and messages go unanswered'],['You follow up','Someone checks in on the right day','Follow-ups depend on memory'],['You get paid','Bills go out on time, with reminders','Money comes in later than it should']];
+const NAMES=['Your business today','Your plan','Your buyers','See it work','Next step'];
+const EX={name:'Sri Lakshmi Engineering',sector:'Manufacturing',item:'',city:'Bengaluru',buyer:'',worry:'miss',enq:'40',avg:'25000'};
+const KEY='omnigrow-preview-1',F=['name','sector','item','city','buyer','worry','enq','avg'];
+let S={d:EX,step:-1,sim:0,miss:2,win:3};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S={...S,...x,step:-1,sim:0}}catch{}
+const hot=window.claude?.hot;if(hot?.data?.d)S={...S,...hot.data};hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const put=()=>F.forEach(k=>$(k).value=S.d[k]??''),hint=()=>{const x=X[$('sector').value]||X.Other;$('item').placeholder=x[0];$('buyer').placeholder=x[1]};
+$('sector').innerHTML=Object.keys(X).map(k=>`<option>${k}</option>`).join('');$('worry').innerHTML=Object.entries(W).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');put();hint();
+function loss(){const e=+S.d.enq||0,a=+S.d.avg||0;$('calc').hidden=!e;$('miss').value=S.miss;$('win').value=S.win;$('oMiss').textContent=S.miss;$('oWin').textContent=S.win;const m=e*S.miss/10,v=m*S.win/10*a;
+ $('loss').textContent=a?rs(v)+' a month':Math.round(m)+' a month';$('lossWhy').textContent=a?`An illustration from your own numbers: about ${Math.round(m)} of ${e} enquiries missed, at your usual win rate and average sale.`:`enquiries that may get no reply, out of ${e}.`}
+function sim(){const d=S.d,x=X[d.sector]||X.Other,n=S.sim,a=+d.avg||0,item=d.item||x[0];
+ const C=[['',x[4]],['us',`Thank you for contacting ${d.name}. We have your enquiry and a person from our team will call you shortly. May I have your name and a good time to call?`],['','This is Ravi. After 4 pm is good.'],['us',`Hello Ravi, here is your quote for ${item}. Shall we go ahead?`],['','Yes, please confirm the order.'],['us','Confirmed, thank you. Your invoice is attached.']],show=[0,2,3,4,6,6][n];
+ $('chat').innerHTML=C.slice(0,show).map(([w,t])=>`<p class="${w==='us'?'us':''}">${esc(t)}</p>`).join('')||'<span class="m">Press the button to send a sample enquiry.</span>';
+ const at=[-1,0,1,2,3,3][n];$('board').innerHTML=['New enquiry','Call planned','Quote sent','Order won'].map((t,i)=>`<div class="${i===at?'on':''}"><b>${t}</b>${i===at?`<div class="card"><b>Ravi, sample customer</b><br>${esc(item)}<br>${['Replied automatically','Call today after 4 pm','Check again in two days',n===5?'Payment received':'Invoice sent'][i]}</div>`:''}</div>`).join('');
+ $('bill').innerHTML=n>=4?`<div class="bill"><span><b>Sample invoice</b><br>${esc(d.name)}</span><b>${a?rs(a):'Your amount'}</b><span class="m">${n===5?'Paid. The reminder is switched off.':'Not paid yet. A reminder is set for the due date.'}</span><span class="m">Before tax</span></div>`:'';
+ $('next').textContent=['Send a sample enquiry','Customer replies','Send the quote','Customer says yes','Payment arrives','Finished'][n];$('next').disabled=n===5;}
+function draw(){const d=S.d,x=X[d.sector]||X.Other,w=W[d.worry]||W.leads,item=d.item||x[0],buyer=d.buyer||x[1],on=S.step>=0,where=d.city?` in ${d.city}`:'';
+ $('setup').hidden=on;$('steps').hidden=$('edit').hidden=$('foot').hidden=!on;$('brand').textContent=on?`${d.name} with Omnigrow`:'Omnigrow growth preview';
+ document.querySelectorAll('[data-s]').forEach(e=>e.hidden=+e.dataset.s!==S.step);
+ $('steps').innerHTML=NAMES.map((t,i)=>`<button data-i="${i}"${i===S.step?' aria-current="step"':''}>${t}</button>`).join('');$('back').textContent=S.step?'Back':'Change details';$('fwd').hidden=S.step===4;if(S.step<4)$('fwd').textContent='Next: '+(NAMES[S.step+1]||'').toLowerCase();
+ $('t0').textContent=`Where ${d.name} may be losing customers`;$('p0').textContent=`You told us your biggest worry: ${w[0].toLowerCase()}. That is the highlighted step.`;
+ $('path').innerHTML=PATH.map((p,i)=>`<div class="${i===w[1]?'hit':''}"><h3>${p[0]}</h3><p>${i===w[1]?p[2]:p[1]}</p></div>`).join('');loss();
+ $('t1').textContent=`A 90-day customer plan for ${d.name}`;
+ $('plan').innerHTML=[['Who to reach first',`${buyer[0].toUpperCase()+buyer.slice(1)}${where}`],['What to say',`One clear reason to choose you for ${item}, with proof from customers you already serve`],['Where to find them',x[2].join('. ')]].map(([t,p])=>`<div><h3>${t}</h3><p>${esc(p)}</p></div>`).join('');
+ $('days').innerHTML=[['Days 1 to 30',['Agree your best customer group','Make your business easy to find and check','Record every enquiry in one place']],['Days 31 to 60',[`Start with: ${x[2][0].toLowerCase()}`,'Reply to every enquiry straight away','Follow up on fixed days']],['Days 61 to 90',['Do more of what brings enquiries','Stop what does not','Send bills and reminders on time']]].map(([t,l])=>`<div><h3>${t}</h3><ul>${l.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+ $('t2').textContent=`Who might need ${item} now`;$('buy').innerHTML=x[3].map(b=>`<li><h3>${b[0]}</h3><div><small>What changed</small>${b[1]}</div><div><small>Why contact them now</small>${b[2]}</div></li>`).join('');
+ $('first').textContent=w[2];sim();save()}
+const go=n=>{S.step=n;draw();scrollTo(0,0)};
+$('sector').onchange=hint;$('form').oninput=()=>{F.forEach(k=>S.d={...S.d,[k]:$(k).value});save()};
+$('form').onsubmit=e=>{e.preventDefault();const d={};F.forEach(k=>d[k]=$(k).value.trim());if(!d.name)return;S.d=d;S.sim=0;go(0)};
+$('clear').onclick=()=>{S={d:{sector:'Manufacturing',worry:'leads'},step:-1,sim:0,miss:2,win:3};put();hint();save();$('name').focus()};
+$('steps').onclick=e=>{if(e.target.dataset.i)go(+e.target.dataset.i)};$('edit').onclick=()=>go(-1);$('back').onclick=()=>go(S.step-1);$('fwd').onclick=()=>go(S.step+1);
+$('next').onclick=()=>{S.sim=Math.min(5,S.sim+1);sim();save()};$('again').onclick=()=>{S.sim=0;sim();save()};
+$('miss').oninput=e=>{S.miss=+e.target.value;loss();save()};$('win').oninput=e=>{S.win=+e.target.value;loss();save()};
+draw();
+}</script></body></html>
