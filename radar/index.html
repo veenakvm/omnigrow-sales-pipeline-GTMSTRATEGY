@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="A lead-finding and sales pipeline prototype for Omnigrow. Scoring criteria double as search signals: a person picks a signal, finds matching small businesses, scores them, moves them through a pipeline board and reads a weekly report. Navy, teal and gold app screens, similar to a CRM with lead scoring.">
 <title>Omnigrow Growth Radar</title>
 <meta name="claude:search" content="A lead-finding prototype for Omnigrow that ranks small businesses by digital gap, recent change and ability to pay. A person reviews the daily top ten, opens a plain-language growth snapshot and call opening, scores their own businesses and tracks responses. Navy, teal and gold app screen, similar to a sales prospecting or lead scoring tool.">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@ button{cursor:pointer;font-weight:600}.go{background:#08776d;color:#fff;border-c
 .top button{background:none;border-color:transparent;color:#fff}.top button[aria-current=page]{background:var(--gold);color:#0e2240}
 .note{background:var(--soft);font-size:14px}.note .w{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding-block:6px}.note p{flex:1 1 300px}
 </style>
-<header class="top"><div class="w"><h1>Omnigrow Growth Radar</h1><nav aria-label="Main"><button data-v="today">Today's 10</button><button data-v="score">Score a business</button><button data-v="results">What's working</button><a href="../customer-demo/index.html" target="_blank" rel="noopener" style="color:#fff;font-weight:600;padding:10px 12px;min-height:44px">Open customer demo</a></nav></div></header>
+<header class="top"><div class="w"><h1>Omnigrow Growth Radar</h1><nav aria-label="Main"><button data-v="today">Customer Radar</button><button data-v="pipeline">Pipeline</button><button data-v="report">Weekly report</button><button data-v="score">Score a business</button><a href="../customer-demo/index.html" target="_blank" rel="noopener" style="color:#fff;font-weight:600;padding:10px 12px;min-height:44px">Open customer demo</a></nav></div></header>
 <div class="note"><div class="w"><p id="note"></p><button id="samples"></button></div></div>
 
 <main>
@@ -44,7 +44,17 @@ button{cursor:pointer;font-weight:600}.go{background:#08776d;color:#fff;border-c
 @media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}.snap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.hero,.body{padding:18px 16px}.big{font-size:60px}.parts div{grid-template-columns:104px minmax(0,1fr) 50px}}
 </style>
+<style>
+.sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-top:22px}.sigs h3{padding-bottom:8px;border-bottom:3px solid var(--teal)}
+.sigs button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400;font-size:15px;padding:9px 6px;align-items:center}.sigs button[aria-pressed=true]{background:var(--gold);color:#0e2240;font-weight:600}.sigs .off{opacity:.55;text-decoration:line-through}
+.find{background:var(--navy);color:#fff;border-radius:12px;padding:18px 22px;margin-top:18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}.find div{flex:1 1 300px}.find p{color:#c3d0e2;margin-top:4px}.find label{display:grid;gap:4px;font-size:14px;font-weight:600}.find input{background:#fff;color:#0e1f38;color-scheme:light}.find a,.find button{background:var(--gold);color:#0e2240;border:0;border-radius:8px;padding:11px 16px;font-weight:600;text-decoration:none;min-height:44px}.find button{background:none;color:#fff;border:1px solid #6b7f9c}
+details{margin-top:14px;border-block:1px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}.crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;padding-bottom:16px}.crit>div{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:4px 0;font-size:15px}.crit label{display:flex;gap:10px;align-items:center}.crit input{width:20px;height:20px;min-height:0;flex:none;accent-color:#08776d}
+@media(max-width:760px){.sigs,.crit{grid-template-columns:minmax(0,1fr)}}
+</style>
 <section id="today" class="w">
+<div class="bar" style="padding-bottom:0"><h2>Pick a signal to find customers</h2><p class="m">Your scoring criteria are the signals. The number shows how many businesses to contact match.</p></div>
+<div class="sigs" id="sigs"></div><div class="find" id="find" hidden></div>
+<details id="critBox"><summary>Change the criteria and how much they count</summary><div class="crit" id="crit"></div><div class="wt" style="max-width:520px;padding-bottom:18px"><h3>What matters most in the score</h3><p class="m">The score always stays out of 100.</p><div id="weights"></div><button id="reset" style="margin-top:16px">Reset all criteria</button></div></details>
 <div class="bar"><h2 id="ttl"></h2>
 <label>Stage<select id="fStage"></select></label><label>Sector<select id="fSector"></select></label><label>Lead with<select id="fOffer"></select></label></div>
 <div class="split"><ol id="list"></ol><article id="detail" tabindex="-1"></article></div>
@@ -69,17 +79,21 @@ form .ck{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:400
 
 <style>
 .res{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;padding-bottom:40px}
-.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;background:var(--navy);color:#fff;border-radius:12px;padding:22px;margin-bottom:28px}.kpi b{display:block;font:800 44px/1 "Red Hat Display",sans-serif;color:var(--gold)}.kpi span{font-size:14px}
+.plain{list-style:none;padding:0;margin:8px 0 0}.plain li{padding:10px 0;border-bottom:1px solid var(--line)}.kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;background:var(--navy);color:#fff;border-radius:12px;padding:22px;margin-bottom:28px}.kpi b{display:block;font:800 44px/1 "Red Hat Display",sans-serif;color:var(--gold)}.kpi span{font-size:14px}
 .sig{display:grid;gap:12px;margin-top:14px}.sig div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}.sig i{grid-column:1/-1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.sig i::before{content:"";display:block;height:100%;width:var(--p);background:#0c9488}
 .wt label{display:grid;gap:2px;margin-top:14px;font-weight:600}.wt input{width:100%;padding:0;accent-color:#08776d}
 @media(max-width:820px){.res{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<section id="results" class="w" hidden>
-<div class="bar"><h2>Which signals lead to conversations</h2><button id="copy">Copy list for Excel</button></div>
+<style>
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;padding-bottom:16px}.pipe>div{border-top:4px solid var(--teal);padding-top:10px}.pipe h3{display:flex;justify-content:space-between}.pc{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px}.pc>b{font:800 26px/1.1 "Red Hat Display",sans-serif;color:var(--teal)}.pc .nm{border:0;background:none;padding:0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:15px}.pc p,.pc .mv{grid-column:1/-1}.mv{display:flex;gap:6px}.mv button{font-size:14px;padding:6px 10px}.mv button:last-child{flex:1}.late{color:light-dark(#a3260f,#ff9d87);font-weight:600}
+.scroll{overflow-x:auto}
+</style>
+<section id="pipeline" class="w" hidden><div class="bar"><h2 id="pTtl"></h2><button id="copy">Copy list for Excel</button></div><p class="m" id="pSub" style="margin-bottom:16px"></p><div class="scroll" tabindex="0" role="region" aria-label="Pipeline board"><div class="pipe" id="pipe"></div></div><p class="m" id="pOut" style="padding-bottom:36px"></p></section>
+<section id="report" class="w" hidden>
+<div class="bar"><h2 id="rTtl"></h2><button id="prev">Earlier week</button><button id="nxt">Later week</button><button id="copyR" class="go">Copy report</button></div><p class="m" id="rWeek" style="margin-bottom:16px"></p>
 <div class="kpi" id="kpi"></div>
-<div class="res"><div><h3>Conversations per business contacted</h3><div class="sig" id="sig"></div></div>
-<div class="wt"><h3>What matters most in the score</h3><p class="m">Move these as you learn who responds. The score always stays out of 100.</p><div id="weights"></div>
-<button id="reset" style="margin-top:16px">Back to 40, 35, 25</button></div></div>
+<div class="res"><div><h3>Signals that led to conversations</h3><p class="m">All businesses contacted so far. Treat small numbers as a hint, not proof.</p><div class="sig" id="sig"></div></div>
+<div><h3>Needs attention today</h3><ul id="att" class="plain"></ul><h3 style="margin-top:28px">Contact these next</h3><ul id="top3" class="plain"></ul></div></div>
 </section>
 </main>
 <p id="live2" role="status" class="w m" style="padding-block:0 24px"></p>
@@ -104,7 +118,11 @@ const SG=[
 ['reviews','money',.5,null,'Many good customer reviews'],['staff','money',.4,null,'10 or more staff'],['years','money',.3,null,'In business for 5 years or more'],['multi','money',.4,null,'More than one location'],['spend','money',.4,null,'Already pays for fairs or advertising']];
 const M=Object.fromEntries(SG.map(s=>[s[0],s]));
 const SEC=['Manufacturing','Wholesale and trading','Retail','Food and catering','Education','Logistics','Home and construction','Professional services','Health and wellness','Other'];
-const ST=['To contact','Contacted','Conversation','Won','Not a fit'];
+const ST=['To contact','Contacted','Conversation','Won','Not a fit','Proposal sent'],ORD=[0,1,2,5,3,4],RK={0:0,1:1,2:2,5:3,3:4},CON=[1,2,5,3],CONV=[2,5,3];
+// where each signal can be found: kind, search words or question to ask, what to look for
+const FIND={nosite:['maps','{s} in {a}','Open each listing. No "Website" button means a match.'],nolist:['maps','{s} in {a}','Look for listings with no photos, hours or description.'],word:['ask','How did your last five customers find you?'],missed:['web','{s} {a} reviews "not picking up" OR "no response"','Look for reviews about unanswered calls.'],paper:['ask','Where do you note down a new enquiry?'],bills:['ask','How do you send bills and chase payments today?'],
+branch:['web','"new branch" OR "now open" OR "grand opening" {s} {a}','Look for news from the last three months.'],newreg:['link','https://www.data.gov.in/resource/list-msme-registered-units-under-udyam','The government MSME list. Check which details it shows for your district.'],fair:['web','exhibitor list {s} trade fair {a} {y}','Open the exhibitor list and check each name.'],hsales:['web','{s} {a} hiring telecaller OR "sales executive"','A small business hiring for sales is a match.'],hacc:['web','{s} {a} hiring accountant OR "billing executive"','A small business hiring for billing is a match.'],
+reviews:['maps','best {s} in {a}','Look for many recent reviews with a good rating.'],staff:['ask','How many people work with you now?'],years:['web','{s} {a} "since" OR "established" years','Look for the year they started.'],multi:['web','{s} {a} "our branches" OR "our locations"','Look for two or more addresses.'],spend:['web','{s} {a} exhibitor OR sponsor {y}','Look for names that appear at paid events.']};
 const smp=(n,sector,area,t,stage=0)=>({id:'s-'+n,name:n,sector,area,sig:t.split(' '),stage,ok:stage>0,source:'Sample',sample:1});
 const SAMPLES=[
 smp('Vajra Precision Parts','Manufacturing','Peenya','nosite word fair staff years spend'),
@@ -125,18 +143,22 @@ smp('Orchid Furnishings','Retail','Indiranagar','nosite word branch reviews mult
 smp('Metro Tool Room','Manufacturing','Peenya','nosite fair staff years spend',3),
 smp('Swara Music School','Education','Banashankari','nolist newreg reviews',1),
 smp('Pavan Hardware','Retail','Yelahanka','paper bills years',1),
-smp('Lotus Physio Studio','Health and wellness','Hebbal','missed hsales reviews staff',2)];
+smp('Lotus Physio Studio','Health and wellness','Hebbal','missed hsales reviews staff',5)];
+const DAY=864e5,ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return +d},show_d=t=>new Date(t.length?t+'T12:00':t).toLocaleDateString('en-IN',{day:'numeric',month:'short'}),rs=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const SEED={'Orchid Furnishings':[[[1,3],[2,1]],60000,-2],'Metro Tool Room':[[[1,9],[2,7],[5,5],[3,1]],90000,null],'Swara Music School':[[[1,2]],25000,-1],'Pavan Hardware':[[[1,8]],20000,2],'Lotus Physio Studio':[[[1,6],[2,4],[5,0]],45000,-3]};
+function mig(l,i){if(l.added)return;const z=l.sample&&SEED[l.name],ok=z&&z[0].at(-1)[0]===l.stage;l.added=l.sample?ago(ok?10:i%9):+l.id.slice(2)||Date.now();l.log=ok?z[0].map(([s,d])=>({s,t:ago(d)})):l.stage?[{s:l.stage,t:Date.now()}]:[];l.value=ok?z[1]:'';l.next=ok&&z[2]!==null?ymd(ago(z[2])):''}
 const KEY='omnigrow-growth-radar-1',D={gap:40,moment:35,money:25};
-let S={leads:SAMPLES,w:{...D},samples:true,f:{stage:'0',sector:'',offer:''},sel:null,draft:{}};
+let S={leads:SAMPLES,crit:{},area:'Bengaluru',w:{...D},samples:true,f:{stage:'0',sector:'',offer:''},sel:null,draft:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S={...S,...x}}catch{}
 const hot=window.claude?.hot;if(hot?.data?.leads)S={...S,...hot.data};
-let view='today';
+S.leads.forEach(mig);let view='today',wk=0;
+const on=i=>S.crit[i]?.on!==false,val=i=>M[i]&&on(i)?S.crit[i]?.str??M[i][2]:0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 hot?.snapshot?.(()=>S);
 const say=t=>{$('live2').textContent=t};
 function calc(sig){const t=S.w.gap+S.w.moment+S.w.money||1,p={},of={gtm:0,crm:0,ai:0,fin:0};
- for(const g in G)p[g]=Math.min(1,sig.reduce((a,i)=>a+(M[i]?.[1]===g?M[i][2]:0),0))*S.w[g]*100/t;
- sig.forEach(i=>{if(M[i]?.[3])of[M[i][3]]+=M[i][2]});
+ for(const g in G)p[g]=Math.min(1,sig.reduce((a,i)=>a+(M[i]?.[1]===g?val(i):0),0))*S.w[g]*100/t;
+ sig.forEach(i=>{if(M[i]?.[3])of[M[i][3]]+=val(i)});
  const best=Object.entries(of).sort((a,b)=>b[1]-a[1])[0];
  return{p,score:Math.round(p.gap+p.moment+p.money),offer:best[1]?best[0]:null}}
 const pool=()=>S.leads.filter(l=>S.samples||!l.sample);
@@ -146,46 +168,75 @@ const HELP={gtm:'build a customer growth plan made for their own business',crm:'
 const low=s=>s[0].toLowerCase()+s.slice(1);
 function talk(l,c){const m=steps(l).find(x=>x[1]==='moment')||steps(l)[0];return `Hello, this is Veena from Omnigrow in Bengaluru. I was looking at ${l.name} and noticed one thing: ${m?low(m[5]):'you may be planning to grow'}.\n\nWe help business owners ${HELP[c.offer||'gtm']}. I have put together a one-page snapshot with three first steps for you. It is free, and you can use it with or without us.\n\nMay I take ten minutes this week to walk you through it?`}
 const opts=(a,v)=>a.map(([k,t])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('');
-function list(){const f=S.f;let a=pool().map(l=>({l,c:calc(l.sig)})).filter(({l,c})=>(f.stage===''||l.stage==f.stage)&&(!f.sector||l.sector===f.sector)&&(!f.offer||c.offer===f.offer)).sort((a,b)=>b.c.score-a.c.score);
+function list(){const f=S.f;let a=pool().map(l=>({l,c:calc(l.sig)})).filter(({l,c})=>(f.stage===''||l.stage==f.stage)&&(!f.sector||l.sector===f.sector)&&(!f.offer||c.offer===f.offer)&&(!f.signal||l.sig.includes(f.signal))).sort((a,b)=>b.c.score-a.c.score);
  const n=a.length;if(f.stage==='0')a=a.slice(0,10);
  $('ttl').textContent=f.stage==='0'?`${a.length} best to contact${n>a.length?`, from ${n}`:''}`:`${n} ${n===1?'business':'businesses'}`;
  if(!pool().some(l=>l.id===S.sel))S.sel=a[0]?.l.id??null;
- $('list').innerHTML=a.map(({l,c})=>`<li><button data-id="${esc(l.id)}" aria-pressed="${l.id===S.sel}"><b class="s">${c.score}</b><span><strong>${esc(l.name)}</strong><span class="m">${esc(l.sector)}${l.area?', '+esc(l.area):''}</span><span class="m">${esc(l.sig.map(i=>M[i]).filter(m=>m&&m[1]!=='money').slice(0,2).map(m=>m[4]).join('. '))}</span></span></button></li>`).join('')||'<li style="padding:16px 8px">Nothing matches these filters. Change a filter, or add a business from the Score page.</li>'}
+ $('list').innerHTML=a.map(({l,c})=>`<li><button data-id="${esc(l.id)}" aria-pressed="${l.id===S.sel}"><b class="s">${c.score}</b><span><strong>${esc(l.name)}</strong><span class="m">${esc(l.sector)}${l.area?', '+esc(l.area):''}</span><span class="m">${esc(l.sig.map(i=>M[i]).filter(m=>m&&m[1]!=='money').slice(0,2).map(m=>m[4]).join('. '))}</span></span></button></li>`).join('')||'<li style="padding:16px 8px">Nothing matches yet. Change a filter or signal, or add a business you find.</li>'}
 function detail(){const l=pool().find(x=>x.id===S.sel);if(!l){$('detail').innerHTML='<p class="lead">Add your first business from the Score page to see its snapshot here.</p>';return}
  const c=calc(l.sig),s=steps(l),li=k=>s.map(m=>`<li>${m[k]}</li>`).join('')||'<li>Not enough known yet</li>';
  $('detail').innerHTML=`<div class="hero"><div class="big">${c.score}</div><div><h2>${esc(l.name)}</h2><p class="m">${esc(l.sector)}${l.area?', '+esc(l.area):''}. Source: ${esc(l.source||'not recorded')}</p></div><div class="parts">${Object.keys(G).map(g=>`<div><span>${G[g][0]}</span><i style="--p:${S.w[g]?c.p[g]/((S.w[g]*100)/(S.w.gap+S.w.moment+S.w.money))*100:0}%"></i><span>${Math.round(c.p[g])} pts</span></div>`).join('')}</div></div>
- <div class="body"><div class="row"><label for="stage"><b>Stage</b></label><select id="stage">${opts(ST.map((t,i)=>[i,t]),l.stage)}</select><label class="row"><input type="checkbox" id="ok" style="min-height:0;width:20px;height:20px"${l.ok?' checked':''}>Contact checked</label>${l.ok?'':'<span class="warn">Confirm the owner and number first</span>'}${l.sample?'':'<button id="del">Remove</button>'}</div>
- <div class="lead"><h3>Lead with ${c.offer?O[c.offer]:'a conversation'}</h3><ul>${l.sig.map(i=>`<li>${M[i]?.[4]??''}</li>`).join('')}</ul></div>
+ <div class="body"><div class="row"><label for="stage"><b>Stage</b></label><select id="stage">${opts(ORD.map(i=>[i,ST[i]]),l.stage)}</select><label class="row"><input type="checkbox" id="ok" style="min-height:0;width:20px;height:20px"${l.ok?' checked':''}>Contact checked</label>${l.ok?'':'<span class="warn">Confirm the owner and number first</span>'}${l.sample?'':'<button id="del">Remove</button>'}</div>
+ <div class="row"><label class="row">Next follow-up<input type="date" id="next" value="${esc(l.next)}"></label><label class="row">Expected value in rupees<input type="number" min="0" id="value" value="${esc(l.value)}" style="width:130px"></label></div><div class="lead"><h3>Lead with ${c.offer?O[c.offer]:'a conversation'}</h3><ul>${l.sig.map(i=>`<li>${M[i]?.[4]??''}</li>`).join('')}</ul></div>
  <div><div class="row"><h3>Growth snapshot for the owner</h3><button data-copy="snap">Copy snapshot</button></div><div class="snap"><div><h4>What we noticed</h4><ul>${li(5)}</ul></div><div><h4>What it may be costing</h4><ul>${li(6)}</ul></div><div><h4>First steps</h4><ol>${li(7)}</ol></div></div></div>
  <div><div class="row"><h3>How to open the call or visit</h3><button data-copy="talk">Copy opening</button></div><p class="say">${esc(talk(l,c))}</p></div></div>`}
-function results(){const a=pool(),con=a.filter(l=>l.stage>0&&l.stage<4),cv=a.filter(l=>l.stage==2||l.stage==3);
- $('kpi').innerHTML=[[a.length,'scored'],[con.length,'contacted'],[cv.length,'conversations'],[a.filter(l=>l.stage==3).length,'won']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
- const r=SG.map(s=>{const x=con.filter(l=>l.sig.includes(s[0]));return[s[4],x.length,x.filter(l=>l.stage>1).length]}).filter(x=>x[1]).sort((a,b)=>b[2]/b[1]-a[2]/a[1]||b[1]-a[1]);
- $('sig').innerHTML=r.map(([t,n,k])=>`<div><span>${t}</span><b>${k} of ${n}</b><i style="--p:${k/n*100}%"></i></div>`).join('')||'<p>Move a business to Contacted and results will build up here.</p>';
+function move(l,n){if(n!==4)l.log=l.log.filter(e=>e.s!==4&&RK[e.s]<RK[n]);if(n)l.log.push({s:n,t:Date.now()});l.stage=n;if(n===3||n===4||n===0)l.next=''}
+function radar(){const a=pool().filter(l=>l.stage==0),f=S.f.signal;
+ $('sigs').innerHTML=Object.entries(G).map(([g,[t]])=>`<div><h3>${t}</h3>${SG.filter(s=>s[1]===g).map(s=>`<button data-sig="${s[0]}" aria-pressed="${f===s[0]}" class="${on(s[0])?'':'off'}"><span>${s[4]}</span><b>${a.filter(l=>l.sig.includes(s[0])).length}</b></button>`).join('')}</div>`).join('');
+ $('find').hidden=!f;if(f){const[k,q,h]=FIND[f],fill=q.replace('{s}',S.f.sector&&S.f.sector!=='Other'?S.f.sector.toLowerCase():'small business').replace('{a}',S.area||'Bengaluru').replace('{y}',new Date(Date.now()+60*DAY).getFullYear()),u=k==='maps'?'https://www.google.com/maps/search/'+encodeURIComponent(fill):k==='link'?q:'https://www.google.com/search?q='+encodeURIComponent(fill);
+  $('find').innerHTML=`<div><h3>${k==='ask'?'You learn this one by asking':'Find real businesses: '+low(M[f][4])}</h3><p>${k==='ask'?'Ask: “'+q+'”':h}</p></div>${k==='ask'||k==='link'?'':`<label>Area<input id="farea" maxlength="50" value="${esc(S.area)}"></label>`}${k==='ask'?'':`<a href="${esc(u)}" target="_blank" rel="noopener">${k==='maps'?'Search Google Maps':k==='link'?'Open the MSME list':'Search Google'}</a>`}<button id="addSig">Add a business with this signal</button>`}
  for(const g in G){$('w-'+g).value=S.w[g];$('o-'+g).textContent=S.w[g]}}
+function crit(){$('crit').innerHTML=SG.map(s=>`<div><label><input type="checkbox" id="c-${s[0]}"${on(s[0])?' checked':''}>${s[4]}</label><select id="k-${s[0]}" aria-label="Strength of ${s[4]}">${opts([[.3,'Low'],[.5,'Medium'],[.7,'High']],[.3,.5,.7].reduce((a,b)=>Math.abs(b-(S.crit[s[0]]?.str??s[2]))<Math.abs(a-(S.crit[s[0]]?.str??s[2]))-1e-9?b:a))}</select></div>`).join('')}
+const late=l=>l.next&&l.next<ymd(Date.now())&&[0,1,2,5].includes(+l.stage),sum=a=>a.reduce((t,l)=>t+(+l.value||0),0);
+function pipeline(){const a=pool().map(l=>({l,c:calc(l.sig)})),open=a.map(x=>x.l).filter(l=>[1,2,5].includes(+l.stage));
+ $('pTtl').textContent=`${open.length} ${open.length===1?'business':'businesses'} in progress`;$('pSub').textContent=`Expected value ${rs(sum(open))}. Highest scores come first, and overdue follow-ups go to the top.`;
+ $('pipe').innerHTML=[0,1,2,5,3].map((n,i,o)=>{const x=a.filter(({l})=>l.stage==n).sort((p,q)=>!!late(q.l)-!!late(p.l)||q.c.score-p.c.score),v=sum(x.map(y=>y.l));
+  return`<div><h3><span>${ST[n]}</span><span>${x.length}</span></h3><p class="m">${v?rs(v):'No value set'}</p>${x.slice(0,50).map(({l,c})=>`<div class="pc"><b>${c.score}</b><button class="nm" data-open="${esc(l.id)}">${esc(l.name)}</button><p>${c.offer?O[c.offer]:'Needs a conversation'}${+l.value?', '+rs(l.value):''}</p>${n===3?'':`<p class="${late(l)?'late':'m'}">${l.next?(late(l)?'Overdue since ':'Follow up ')+show_d(l.next):'No follow-up date'}</p>`}<div class="mv">${i?`<button data-mv="${esc(l.id)}" data-to="${o[i-1]}" aria-label="Move ${esc(l.name)} back">Back</button>`:''}${i<4?`<button data-mv="${esc(l.id)}" data-to="${o[i+1]}">Move to ${ST[o[i+1]].toLowerCase()}</button>`:''}</div></div>`).join('')}${x.length>50?`<p class="m" style="margin-top:10px">${x.length-50} more in Customer Radar</p>`:''}</div>`}).join('');
+ const no=a.filter(({l})=>l.stage==4).length;$('pOut').textContent=no?`${no} marked not a fit.`:''}
+function week(k){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+k*7);const e=new Date(d);e.setDate(e.getDate()+7);return[+d,+e]}
+const first=(l,set)=>Math.min(...l.log.filter(e=>set.includes(e.s)).map(e=>e.t),Infinity);
+function count(k){const[a,b]=week(k),x=pool(),w=t=>t>=a&&t<b;return[x.filter(l=>w(l.added)).length,...[CON,CONV,[5,3],[3]].map(q=>x.filter(l=>w(first(l,q))).length)]}
+const KP=['added','contacted','conversations','proposals','won'];
+function facts(){const a=pool();return{att:a.filter(late).map(l=>[l.name,`follow-up overdue since ${show_d(l.next)}`]).concat(a.filter(l=>[1,2,5].includes(+l.stage)&&!l.next).map(l=>[l.name,'no follow-up date set'])),top:a.filter(l=>l.stage==0).map(l=>({l,c:calc(l.sig)})).sort((p,q)=>q.c.score-p.c.score).slice(0,3)}}
+function report(){const n=count(wk),o=count(wk-1),[s,e]=week(wk),a=pool(),con=a.filter(l=>first(l,CON)<Infinity),F=facts();
+ $('rTtl').textContent=`${n[1]} contacted, ${n[2]} ${n[2]===1?'conversation':'conversations'}, ${n[4]} won`;$('rWeek').textContent=`Week of ${show_d(s)} to ${show_d(e-1)}${wk?'':', so far'}`;$('nxt').disabled=!wk;
+ $('kpi').innerHTML=n.map((v,i)=>`<div><b>${v}</b><span>${KP[i]}<br>${o[i]} the week before</span></div>`).join('');
+ const R=SG.map(x=>{const y=con.filter(l=>l.sig.includes(x[0]));return[x[4],y.length,y.filter(l=>first(l,CONV)<Infinity).length]}).filter(x=>x[1]).sort((p,q)=>q[2]-p[2]||q[2]/q[1]-p[2]/p[1]).slice(0,6);
+ $('sig').innerHTML=R.map(([t,m,k])=>`<div><span>${t}</span><b>${k} of ${m}</b><i style="--p:${k/m*100}%"></i></div>`).join('')||'<p>Move a business to Contacted and results will build up here.</p>';
+ $('att').innerHTML=F.att.map(([x,y])=>`<li><b>${esc(x)}</b>: ${y}</li>`).join('')||'<li>Nothing is overdue.</li>';
+ $('top3').innerHTML=F.top.map(({l,c})=>`<li><b>${esc(l.name)}</b>, score ${c.score}. ${c.offer?'Lead with '+O[c.offer]:'Start with a conversation'}</li>`).join('')||'<li>Add businesses from Customer Radar.</li>';
+ return R}
+function reportText(){const R=report(),n=count(wk),F=facts(),open=pool().filter(l=>[1,2,5].includes(+l.stage));return`Omnigrow weekly report\n${$('rWeek').textContent}${S.samples?'\nIncludes sample businesses':''}\n\n${n.map((v,i)=>`${v} ${KP[i]}`).join('\n')}\n\nIn progress today: ${open.length}, expected value ${rs(sum(open))}\n\nSignals that led to conversations\n${R.map(([t,m,k])=>`- ${t}: ${k} of ${m}`).join('\n')||'- None yet'}\n\nNeeds attention\n${F.att.map(([x,y])=>`- ${x}: ${y}`).join('\n')||'- Nothing overdue'}\n\nContact next\n${F.top.map(({l,c})=>`- ${l.name}, score ${c.score}`).join('\n')||'- None'}`}
 function draft(){const sig=SG.filter(s=>$('t-'+s[0]).checked).map(s=>s[0]),c=calc(sig);$('live').textContent=c.score;$('liveWhy').textContent=c.offer?`Lead with ${O[c.offer]}`:'Tick what you know and the score appears here';
  S.draft={name:$('name').value,area:$('area').value,sector:$('sector').value,source:$('source').value,sig};return sig}
 function all(){$('note').textContent=S.samples?'Prototype. The businesses marked Sample are invented; no live sources are connected yet.':'Showing only businesses you added. They are saved in this browser only.';
- $('samples').textContent=S.samples?'Hide samples':'Show samples';list();detail();results();save()}
-function show(v){view=['today','score','results'].includes(v)?v:'today';for(const x of['today','score','results'])$(x).hidden=x!==view;document.querySelectorAll('[data-v]').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+ $('samples').textContent=S.samples?'Hide samples':'Show samples';list();detail();radar();pipeline();report();save()}
+function show(v){view=['today','pipeline','report','score'].includes(v)?v:v==='results'?'report':'today';for(const x of['today','pipeline','report','score'])$(x).hidden=x!==view;document.querySelectorAll('[data-v]').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
 async function copy(t,m){try{await navigator.clipboard.writeText(t);say(m)}catch{say('Copy was blocked here. Select the text and copy it by hand.')}}
 
-$('fStage').innerHTML=opts([...ST.map((t,i)=>[i,t]),['','All stages']],S.f.stage);$('fSector').innerHTML=opts([['','All sectors'],...SEC.map(s=>[s,s])],S.f.sector);$('fOffer').innerHTML=opts([['','Any offer'],...Object.entries(O)],S.f.offer);
+$('fStage').innerHTML=opts([...ORD.map(i=>[i,ST[i]]),['','All stages']],S.f.stage);$('fSector').innerHTML=opts([['','All sectors'],...SEC.map(s=>[s,s])],S.f.sector);$('fOffer').innerHTML=opts([['','Any offer'],...Object.entries(O)],S.f.offer);
 $('sector').innerHTML=opts(SEC.map(s=>[s,s]),S.draft.sector);
 $('ticks').innerHTML=Object.entries(G).map(([g,[t,d]])=>`<fieldset><legend>${t}</legend><p class="m">${d}</p>${SG.filter(s=>s[1]===g).map(s=>`<label class="ck"><input type="checkbox" id="t-${s[0]}"${S.draft.sig?.includes(s[0])?' checked':''}>${s[4]}</label>`).join('')}</fieldset>`).join('');
 for(const k of['name','area','source'])$(k).value=S.draft[k]||'';
 $('weights').innerHTML=Object.entries(G).map(([g,[t]])=>`<label for="w-${g}"><span>${t}: <output id="o-${g}"></output></span><input type="range" min="0" max="60" step="5" id="w-${g}"></label>`).join('');
 for(const[k,i]of[['stage','fStage'],['sector','fSector'],['offer','fOffer']])$(i).onchange=e=>{S.f[k]=e.target.value;S.sel=null;all()};
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;S.sel=b.dataset.id;all();if(innerWidth<=820)$('detail').scrollIntoView({block:'start'});else document.querySelector('#list [aria-pressed=true]')?.focus()};
-$('detail').onchange=e=>{const l=S.leads.find(x=>x.id===S.sel);if(e.target.id==='stage'){l.stage=+e.target.value;all();$('stage').focus();say(`${l.name} moved to ${ST[l.stage]}.`)}if(e.target.id==='ok'){l.ok=e.target.checked;all();$('ok').focus()}};
+$('detail').onchange=e=>{const l=S.leads.find(x=>x.id===S.sel);if(e.target.id==='next'||e.target.id==='value'){l[e.target.id]=e.target.value;pipeline();report();save()}if(e.target.id==='stage'){move(l,+e.target.value);all();$('stage').focus();say(`${l.name} moved to ${ST[l.stage]}.`)}if(e.target.id==='ok'){l.ok=e.target.checked;all();$('ok').focus()}};
 let undo=null;
 $('detail').onclick=e=>{const l=S.leads.find(x=>x.id===S.sel),k=e.target.dataset?.copy;if(k==='snap')copy(snapText(l),'Snapshot copied.');if(k==='talk')copy(talk(l,calc(l.sig)),'Opening copied.');
  if(e.target.id==='del'){undo=l;S.leads=S.leads.filter(x=>x!==l);S.sel=null;all();$('live2').innerHTML=`${esc(l.name)} removed. <button id="undo">Undo</button>`;$('undo').onclick=()=>{S.leads.push(undo);S.sel=undo.id;all();say('Restored.')}}};
 $('form').oninput=()=>{draft();save()};
-$('form').onsubmit=e=>{e.preventDefault();const sig=draft(),d=S.draft;if(!d.name.trim())return;const l={id:'u-'+Date.now(),name:d.name.trim(),sector:d.sector,area:d.area.trim(),source:d.source.trim(),sig,stage:0,ok:false};S.leads.push(l);S.sel=l.id;S.f={stage:'0',sector:'',offer:''};for(const i of['fSector','fOffer'])$(i).value='';$('fStage').value='0';e.target.reset();draft();all();location.hash='today';show('today');say(`${l.name} added.`);scrollTo(0,0)};
-$('weights').oninput=e=>{S.w[e.target.id.slice(2)]=+e.target.value;all();draft()};$('reset').onclick=()=>{S.w={...D};all();draft()};
+$('form').onsubmit=e=>{e.preventDefault();const sig=draft(),d=S.draft;if(!d.name.trim())return;const l={id:'u-'+Date.now(),name:d.name.trim(),sector:d.sector,area:d.area.trim(),source:d.source.trim(),sig,stage:0,ok:false,added:Date.now(),log:[],next:'',value:''};S.leads.push(l);S.sel=l.id;S.f={stage:'0',sector:'',offer:'',signal:''};for(const i of['fSector','fOffer'])$(i).value='';$('fStage').value='0';e.target.reset();draft();all();location.hash='today';show('today');say(`${l.name} added.`);scrollTo(0,0)};
+$('weights').oninput=e=>{S.w[e.target.id.slice(2)]=+e.target.value;all();draft()};$('reset').onclick=()=>{S.w={...D};S.crit={};crit();all();draft()};crit();
+$('crit').onchange=e=>{const[k,i]=[e.target.id[0],e.target.id.slice(2)];S.crit[i]={...S.crit[i],...(k==='c'?{on:e.target.checked}:{str:+e.target.value})};all();draft()};
+$('sigs').onclick=e=>{const b=e.target.closest('[data-sig]');if(!b)return;S.f.signal=S.f.signal===b.dataset.sig?'':b.dataset.sig;S.sel=null;all();document.querySelector(`[data-sig="${b.dataset.sig}"]`).focus()};
+$('find').onchange=e=>{if(e.target.id==='farea'){S.area=e.target.value.trim();radar();save()}};
+$('find').onclick=e=>{if(e.target.id!=='addSig')return;$('form').reset();$('t-'+S.f.signal).checked=true;$('area').value=S.area;draft();location.hash='score';show('score');$('name').focus()};
+$('pipe').onclick=e=>{const o=e.target.dataset.open,m=e.target.dataset.mv;if(o){S.sel=o;S.f={stage:'',sector:'',offer:'',signal:''};for(const i of['fStage','fSector','fOffer'])$(i).value='';all();location.hash='today';show('today');$('detail').scrollIntoView({block:'start'})}
+ if(m){const l=S.leads.find(x=>x.id===m);move(l,+e.target.dataset.to);all();document.querySelector(`[data-open="${CSS.escape(m)}"]`)?.focus();say(`${l.name} moved to ${ST[l.stage]}.`)}};
+$('prev').onclick=()=>{wk--;report()};$('nxt').onclick=()=>{wk=Math.min(0,wk+1);report()};$('copyR').onclick=()=>copy(reportText(),'Report copied. Paste it into an email or WhatsApp.');
 $('samples').onclick=()=>{S.samples=!S.samples;S.sel=null;all()};
-$('copy').onclick=()=>{const q=v=>{v=String(v??'').replace(/[\t\n\r]+/g,' ');return/^[=+\-@]/.test(v)?"'"+v:v};copy([['Business','Sector','Area','Score','Lead with','Stage','Contact checked','Source','Signals'],...pool().map(l=>{const c=calc(l.sig);return[l.name,l.sector,l.area,c.score,O[c.offer]||'',ST[l.stage],l.ok?'Yes':'No',l.source,l.sig.map(i=>M[i]?.[4]).join('; ')]})].map(r=>r.map(q).join('\t')).join('\n'),'List copied. Paste it into Excel.')};
+$('copy').onclick=()=>{const q=v=>{v=String(v??'').replace(/[\t\n\r]+/g,' ');return/^[=+\-@]/.test(v)?"'"+v:v};copy([['Business','Sector','Area','Score','Lead with','Stage','Next follow-up','Expected value','Contact checked','Source','Signals'],...pool().map(l=>{const c=calc(l.sig);return[l.name,l.sector,l.area,c.score,O[c.offer]||'',ST[l.stage],l.next,l.value,l.ok?'Yes':'No',l.source,l.sig.map(i=>M[i]?.[4]).join('; ')]})].map(r=>r.map(q).join('\t')).join('\n'),'List copied. Paste it into Excel.')};
 document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v){location.hash=v;show(v)}};addEventListener('hashchange',()=>show(location.hash.slice(1)));
 draft();all();show(location.hash.slice(1));
 }</script></body></html>

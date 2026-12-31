@@ -4,7 +4,7 @@ Two separate prototype pages for Omnigrow.
 
 | Folder | For | What it does |
 |---|---|---|
-| `radar/` | Internal use only | Scores MSMEs, shows the 10 best to contact, writes a growth snapshot and call opening, tracks results |
+| `radar/` | Internal use only | Customer Radar (scoring criteria used as search signals), Pipeline with scores and follow-ups, Weekly report, and a form to score a business |
 | `customer-demo/` | Customer meetings | Shows how Omnigrow could work for a customer's own business, in five steps |
 
 ## How to run
