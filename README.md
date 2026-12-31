@@ -5,7 +5,7 @@ A prototype for finding MSME customers and showing them how Omnigrow could work 
 | Page | For | What it does |
 |---|---|---|
 | `index.html` | Omnigrow team | Customer Radar, Pipeline, Outreach (phone, email and LinkedIn drafts), Scoring and Weekly report |
-| `customer-demo/index.html` | Customer meetings | A five-step demo built around the customer's own business |
+| `customer-demo/index.html` | Customer meetings | A six-step demo built around the customer's own products and services, with a version for law firms |
 
 ## Put it online with GitHub Pages
 
